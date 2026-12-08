@@ -1,0 +1,216 @@
+{
+  "name": "hyperclaude",
+  "displayName": "HyperClaude",
+  "description": "Several Claude Code logins in one VS Code: see every login's usage above the chat box, switch a chat to another login in one click, and carry on automatically when one hits its usage limit.",
+  "version": "1.0.0",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1e1e1e",
+    "theme": "dark"
+  },
+  "publisher": "roundbytes",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/round-bytes/hyperclaude.git"
+  },
+  "bugs": {
+    "url": "https://github.com/round-bytes/hyperclaude/issues"
+  },
+  "homepage": "https://github.com/round-bytes/hyperclaude#readme",
+  "keywords": [
+    "claude",
+    "claude code",
+    "accounts",
+    "usage",
+    "usage limit",
+    "rate limit",
+    "profiles"
+  ],
+  "engines": {
+    "vscode": "^1.94.0",
+    "node": ">=20"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "main": "./extension/extension.js",
+  "bin": {
+    "hyperclaude": "src/cli.js"
+  },
+  "scripts": {
+    "test": "node test/extension.test.cjs",
+    "package": "npx --yes @vscode/vsce@3 package"
+  },
+  "activationEvents": [
+    "*"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "hyperclaude.menu",
+        "title": "Switch Login",
+        "category": "HyperClaude"
+      },
+      {
+        "command": "hyperclaude.refreshUsage",
+        "title": "Refresh Usage",
+        "category": "HyperClaude",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "hyperclaude.addLogin",
+        "title": "Add a Login",
+        "category": "HyperClaude",
+        "icon": "$(add)"
+      },
+      {
+        "command": "hyperclaude.startTerminal",
+        "title": "Start Claude in Terminal (Auto-Switch)",
+        "category": "HyperClaude"
+      },
+      {
+        "command": "hyperclaude.showStatus",
+        "title": "Show Log",
+        "category": "HyperClaude"
+      },
+      {
+        "command": "hyperclaude.clearLimits",
+        "title": "Clear Limit Flags",
+        "category": "HyperClaude"
+      },
+      {
+        "command": "hyperclaude.editProfiles",
+        "title": "Edit Profiles File",
+        "category": "HyperClaude"
+      }
+    ],
+    "configuration": {
+      "title": "HyperClaude",
+      "properties": {
+        "hyperclaude.chatBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the HyperClaude bar above the Claude Code chat box. HyperClaude adds it to Claude Code's chat page while VS Code runs; no files are changed. Reload the window after changing this."
+        },
+        "hyperclaude.autoSwitch": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "ask",
+            "off"
+          ],
+          "enumDescriptions": [
+            "Auto-continue on: carry the conversation on with the next login, in the same chat",
+            "Ask before continuing on the next login",
+            "Auto-continue off: only tell me a limit was hit"
+          ],
+          "default": "auto",
+          "description": "What to do when a Claude Code chat hits a usage limit. The Auto-continue switch in the HyperClaude bar turns this on (auto) and off."
+        },
+        "hyperclaude.keepSetup": {
+          "type": "boolean",
+          "default": true,
+          "description": "When a chat moves to another login, keep its model and effort level by writing them into that login's Claude Code settings.json. Permission mode, plugins, MCP servers and hooks are never copied. A login that doesn't have the model keeps its own."
+        },
+        "hyperclaude.controlClaudePanel": {
+          "type": "boolean",
+          "default": true,
+          "description": "Point the official Claude Code panel at the active login by managing CLAUDE_CONFIG_DIR in claudeCode.environmentVariables."
+        },
+        "hyperclaude.usageRefreshMinutes": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "description": "How often to refresh each login's usage while a Claude Code chat is open."
+        },
+        "hyperclaude.statusBar": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "enumDescriptions": [
+            "Show the login in VS Code's status bar only when no chat shows the HyperClaude bar",
+            "Always show it",
+            "Never show it"
+          ],
+          "default": "auto",
+          "description": "Show the login for new chats in VS Code's status bar at the bottom of the window."
+        },
+        "hyperclaude.githubLink": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the link to HyperClaude on GitHub, with its star count, in the bar. The count is read from GitHub's public API a few times a day; turn this off to stop that."
+        },
+        "hyperclaude.breakReminder": {
+          "type": "boolean",
+          "default": true,
+          "description": "Remind you to take a break and drink some water. When it is time, the HyperClaude bar turns blue until you press Done."
+        },
+        "hyperclaude.breakMinutes": {
+          "type": "number",
+          "default": 45,
+          "minimum": 5,
+          "description": "Minutes between break reminders. 45 is a good default for long sessions at a desk; the bar offers 30, 45, 60 and 90."
+        },
+        "hyperclaude.whileWaiting": {
+          "type": "boolean",
+          "default": false,
+          "description": "When Claude has been working on an answer for 10 seconds, open the feeds chosen in hyperclaude.feeds in your browser, side by side across the screen. Off by default."
+        },
+        "hyperclaude.feeds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "youtube",
+              "tiktok",
+              "instagram",
+              "xiaohongshu"
+            ]
+          },
+          "uniqueItems": true,
+          "default": [
+            "youtube"
+          ],
+          "description": "Which feeds to open while Claude works: YouTube Shorts, TikTok, Instagram Reels, Xiaohongshu. With more than one, each gets its own window and they split the screen."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "hyperclaude",
+          "title": "HyperClaude",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "hyperclaude": [
+        {
+          "type": "webview",
+          "id": "hyperclaude.accounts",
+          "name": "Accounts & Usage"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "hyperclaude.refreshUsage",
+          "when": "view == hyperclaude.accounts",
+          "group": "navigation@1"
+        },
+        {
+          "command": "hyperclaude.addLogin",
+          "when": "view == hyperclaude.accounts",
+          "group": "navigation@2"
+        }
+      ]
+    }
+  }
+}

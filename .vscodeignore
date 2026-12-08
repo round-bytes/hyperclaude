@@ -1,0 +1,9 @@
+spike/**
+test/**
+scripts/**
+media/icon.svg
+.git/**
+.gitignore
+*.vsix
+.DS_Store
+.github/**

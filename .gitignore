@@ -1,0 +1,5 @@
+node_modules/
+*.vsix
+.DS_Store
+# Local test outputs (contain session IDs and account details)
+spike/
